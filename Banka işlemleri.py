@@ -1,79 +1,81 @@
 
+accounts = {}
 
+def create_account(name, bank, balance=0):
+    if name in accounts:
+        print(f"Account already exists for {name}.")
+    if name not in accounts:
+        accounts[name] = {"bank": bank, "balance": balance}
+        print(f"Account created for {name} at {bank} bank. Your balance: {accounts[name]['balance']}")
 
-işlemler= { }
+def check_balance(name):
+    if name not in accounts:
+        print(f"No account found for {name}.")
+        return
+    # Not: Orijinal kodda banka adı sabit yazıyordu, burada veriden çekiyoruz.
+    print(f"{name}'s balance at {accounts[name]['bank']} bank is {accounts[name]['balance']}. ")
 
-def hesap_olusturma(ad, banka, bakiye=0):
-   if ad in işlemler :
-      print(f"(ad) kişinin kayıtlı hesabı vardır.")
-   if ad not in işlemler:
-    işlemler[ad]={"banka": banka, "bakiye": bakiye}
-    print(f"{ad} için {banka} bankasında hesap oluşturulmuştur.Bakiyeniz{işlemler[ad]['bakiye']}")
-def bakiye_sorgula(ad):
-   if ad not in işlemler:
-      print("{ad} kayıtlı hesap bulunamadı.")
-      return
-   print(f"{ad}'ın {'banka'} bankasındaki bakiyesi {işlemler[ad]['bakiye']}dir. ")
-def para_yatırma(ad,miktar):
-   if ad not in işlemler:
-      print(f"{ad} için kayıtlı hesap bulunamadı.")
-      return
-   if miktar<= 0:
-      print("geçerli bir tutar giriniz.")
-      return
-   işlemler[ad]["bakiye"] += miktar
-   print(f"{ad}'ın hesabına {miktar} para yatırıldı.Güncel bakiyeniz {işlemler[ad]['bakiye']}") 
-def para_çekme(ad,tutar):
-    if ad not in işlemler:
-        print(f"{ad} için bir hesap bulunamadı!")
+def deposit(name, amount):
+    if name not in accounts:
+        print(f"No account found for {name}.")
         return
-    if tutar <= 0:
-        print("Geçerli  miktar giriniz")
+    if amount <= 0:
+        print("Please enter a valid amount.")
         return
-    if tutar > işlemler[ad]["bakiye"]:
-        print(f"Bakiye yetersiz {ad}'ın mevcut bakiyesi: {işlemler[ad]['bakiye']} TL")
+    accounts[name]["balance"] += amount
+    print(f"{amount} deposited to {name}'s account. Current balance: {accounts[name]['balance']}")
+
+def withdraw(name, amount):
+    if name not in accounts:
+        print(f"No account found for {name}!")
         return
-    işlemler[ad]["bakiye"] -= tutar
-    print(f"{ad} hesabından {tutar} TL çekildi. Yeni bakiye: {işlemler[ad]['bakiye']} TL")
-  
-  
+    if amount <= 0:
+        print("Please enter a valid amount.")
+        return
+    if amount > accounts[name]["balance"]:
+        print(f"Insufficient funds. {name}'s current balance: {accounts[name]['balance']}")
+        return
+    accounts[name]["balance"] -= amount
+    print(f"{amount} withdrawn from {name}'s account. New balance: {accounts[name]['balance']}")
 
 def say_hello():
-    print("Merhaba online bankacılık sistemine hoşgeldiniz.")
+    print("Hello, welcome to the online banking system.")
+
 say_hello()
 
-def ana_menu():
+def main_menu():
     while True:
-     print(" 1. hesap oluştur.")
-     print(" 2. bakiye sorgulama")
-     print(" 3. para yatırma")
-     print(" 4. para çekme")
-     print(" 5. çıkış")
-     choice = input(" Yapmak istediğiniz işlemi seçiniz. (1-6):")
+        print(" 1. Create Account")
+        print(" 2. Check Balance")
+        print(" 3. Deposit Money")
+        print(" 4. Withdraw Money")
+        print(" 5. Exit")
+        
+        choice = input(" Select the operation you want to perform (1-5): ")
 
-     if choice == "1":
-        ad = input("Müşteri Adı:")
-        banka = input("Banka Adı:")
-        bakiye = float(input("Başlangıç bakiyeniz: 0 TL.Bakiye girebilirsiniz")) 
-        hesap_olusturma(ad,banka,bakiye) 
-     elif choice == "2":
-        ad = input("Müşteri Adı:")
-        bakiye_sorgula(ad)
-     elif choice == "3":
-        ad = input("Müşteri Adı:")
-        miktar = float(input("Yatıralacak miktarı giriniz:"))
-        para_yatırma(ad,miktar)
-     elif choice == "4":
-        ad = input("Müşteri Adı:")
-        tutar = float(input("Çekilecek tutarı giriniz."))
-        para_çekme(ad, tutar) 
-     elif choice== "5":
-        print("Çıkış yapılıyor.")
-        break
-     else :
-        print("Geçersiz seçim. Lütfen 1-6 arasında seçim yapınız.")
+        if choice == "1":
+            name = input("Customer Name: ")
+            bank = input("Bank Name: ")
+            # Kullanıcıdan sayı girişi alırken hata olmaması için try-except kullanılabilir ama
+            # orijinal yapıya sadık kalarak float dönüşümü yapıyoruz.
+            balance = float(input("Starting balance (Default 0): ")) 
+            create_account(name, bank, balance) 
+        elif choice == "2":
+            name = input("Customer Name: ")
+            check_balance(name)
+        elif choice == "3":
+            name = input("Customer Name: ")
+            amount = float(input("Enter amount to deposit: "))
+            deposit(name, amount)
+        elif choice == "4":
+            name = input("Customer Name: ")
+            amount = float(input("Enter amount to withdraw: "))
+            withdraw(name, amount) 
+        elif choice == "5":
+            print("Exiting...")
+            break
+        else:
+            print("Invalid selection. Please choose between 1-5.")
 
+main_menu()
 
-
-
-ana_menu()
